@@ -1,3 +1,8 @@
+# 1466 - Percurso em Árvore por Nível
+# Assunto: ABP + BFS (busca em largura).
+# Monta a ABP e imprime os nós nível por nível, da esquerda para a direita.
+#
+# deque é uma fila: append() coloca no fim e popleft() tira da frente.
 from collections import deque
 
 class No:
@@ -19,6 +24,8 @@ def inserir(raiz, valor):
     return raiz
 
 
+# A fila começa com a raiz. Cada nó atendido manda os filhos para o fim
+# da fila, então um nível inteiro sai antes do próximo.
 def percurso_nivel(raiz):
     fila = deque()
     fila.append(raiz)
@@ -26,6 +33,7 @@ def percurso_nivel(raiz):
     resultado = []
 
     while fila:
+        # Atende quem está na frente da fila
         atual = fila.popleft()
 
         resultado.append(str(atual.valor))
@@ -54,4 +62,5 @@ for caso in range(1, casos + 1):
 
     print(f"Case {caso}:")
     print(" ".join(resultado))
+    # Linha em branco depois de TODO caso, inclusive o último
     print()

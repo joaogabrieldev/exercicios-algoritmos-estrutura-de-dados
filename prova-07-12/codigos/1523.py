@@ -1,3 +1,9 @@
+# 1523 - Estacionamento Linear
+# Assunto: pilha.
+# O estacionamento é um corredor com uma entrada só: o último carro que
+# entra é o primeiro que pode sair. A pilha guarda o horário de saída
+# de cada carro. É impossível se faltar vaga ou se um carro bloquear
+# a saída de outro.
 while True:
 
     n, capacidade = map(int, input().split())
@@ -11,6 +17,7 @@ while True:
         entrada, saida = map(int, input().split())
         carros.append((entrada, saida))
 
+    # Ordena pelo horário de chegada (o 1º item de cada tupla)
     carros.sort()
 
     pilha = []
@@ -34,9 +41,9 @@ while True:
         # Se o carro do topo possui saída anterior
         # à saída de algum carro que está abaixo,
         # a ordem não pode ser respeitada.
-        # CORRECAO: o original tinha "pass" aqui e nunca marcava como impossivel.
-        # Se o carro que entrou sai DEPOIS do que esta logo abaixo dele, ele
-        # bloqueia a saida daquele carro (o estacionamento e uma pilha).
+        # CORREÇÃO: o original tinha "pass" aqui e nunca marcava como impossível.
+        # Se o carro que entrou sai DEPOIS do que está logo abaixo dele, ele
+        # bloqueia a saída daquele carro (o estacionamento é uma pilha).
         if len(pilha) >= 2 and pilha[-1] > pilha[-2]:
             possivel = False
             break

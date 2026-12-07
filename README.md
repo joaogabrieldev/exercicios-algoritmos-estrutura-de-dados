@@ -1,6 +1,6 @@
 # Cola da prova prática · Algoritmos e Estrutura de Dados (07/12)
 
-Todas as 33 atividades: as 19 questões da prova e as outras 14 do repositório do professor (branch `Códigos-do-Segundo-Bimestre`), com o código dele já corrigido onde tinha bug. Nos arquivos corrigidos, cada mudança está marcada com um comentário `# CORRECAO`. O 1100 não existe no repositório e foi escrito do zero.
+Todas as 33 atividades: as 19 questões da prova e as outras 14 do repositório do professor (branch `Códigos-do-Segundo-Bimestre`), com o código dele já corrigido onde tinha bug. Todos os arquivos têm comentários explicando a ideia, a lógica de cada bloco e as bibliotecas usadas, e cada correção está marcada com um comentário `# CORREÇÃO`. O 1100 não existe no repositório e foi escrito do zero.
 
 Cada código foi testado com o exemplo do enunciado (quando o repositório tem o .png) e com 120 entradas aleatórias, comparando com uma segunda solução escrita de forma independente (no 1100, as 4.096 combinações de casas). A exceção é o 1083: o arquivo não corresponde ao enunciado e não foi conferido.
 
@@ -110,28 +110,40 @@ print()
 **Pegadinhas:** Tudo vem numa linha só: `n, prefixa, infixa = input().split()`. Letras maiúsculas e minúsculas são diferentes.
 
 ```python
+# 1194 - Prefixa, Infixa e Posfixa
+# Assunto: reconstruir a árvore a partir de dois percursos.
+# O 1º da prefixa é a raiz. Na infixa, o que fica à esquerda da raiz é a
+# subárvore esquerda e o que fica à direita é a direita. Repetindo isso
+# em cada lado e anotando a raiz por último, sai a posfixa.
 def construir(pre, posicoes, inicio, fim, resultado, indice):
+    # Trecho vazio da infixa: não há nó aqui
     if inicio > fim:
         return
 
+    # O próximo da prefixa é a raiz deste trecho. indice é uma lista de um item
+    # para que todas as chamadas recursivas avancem o mesmo contador.
     raiz = pre[indice[0]]
     indice[0] += 1
 
+    # Posição da raiz na infixa: divide o trecho em esquerda e direita
     meio = posicoes[raiz]
 
     construir(pre, posicoes, inicio, meio - 1, resultado, indice)
     construir(pre, posicoes, meio + 1, fim, resultado, indice)
 
+    # Posfixa: esquerda, direita e a raiz por ÚLTIMO
     resultado.append(raiz)
 
 
 casos = int(input())
 
 for _ in range(casos):
+    # Tudo vem numa linha só: "6 ABCDEF CBAEDF"
     n, prefixa, infixa = input().split()
 
     n = int(n)
 
+    # posicoes[letra] = índice da letra na infixa (acha a raiz sem precisar procurar)
     posicoes = {}
 
     for i in range(n):
@@ -161,6 +173,13 @@ for _ in range(casos):
 **Pegadinhas:** Rótulos exatos: `Pre.: `, `In..: `, `Post: `. Linha em branco depois de TODO caso, inclusive o último.
 
 ```python
+# 1195 - Árvore Binária de Busca
+# Assunto: ABP + percursos prefixo, infixo e posfixo.
+# Inserção: menor vai para a esquerda, maior vai para a direita.
+# Os três percursos são a mesma recursão; só muda a linha do append:
+# antes das chamadas (pré), no meio (in) ou depois (pós).
+#
+# Cada nó guarda o valor e os dois filhos (None = sem filho).
 class No:
     def __init__(self, valor):
         self.valor = valor
@@ -169,9 +188,11 @@ class No:
 
 
 def inserir(raiz, valor):
+    # Achou um lugar vazio: o valor novo vira um nó aqui
     if raiz is None:
         return No(valor)
 
+    # Menor desce pela esquerda; maior desce pela direita
     if valor < raiz.valor:
         raiz.esquerda = inserir(raiz.esquerda, valor)
     elif valor > raiz.valor:
@@ -180,6 +201,7 @@ def inserir(raiz, valor):
     return raiz
 
 
+# Prefixa: raiz, esquerda, direita
 def pre_ordem(raiz, resultado):
     if raiz is not None:
         resultado.append(str(raiz.valor))
@@ -187,6 +209,7 @@ def pre_ordem(raiz, resultado):
         pre_ordem(raiz.direita, resultado)
 
 
+# Infixa: esquerda, raiz, direita (numa ABP sai em ordem crescente)
 def em_ordem(raiz, resultado):
     if raiz is not None:
         em_ordem(raiz.esquerda, resultado)
@@ -194,6 +217,7 @@ def em_ordem(raiz, resultado):
         em_ordem(raiz.direita, resultado)
 
 
+# Posfixa: esquerda, direita, raiz
 def pos_ordem(raiz, resultado):
     if raiz is not None:
         pos_ordem(raiz.esquerda, resultado)
@@ -207,6 +231,7 @@ for caso in range(1, casos + 1):
     n = int(input())
     valores = list(map(int, input().split()))
 
+    # Começa com a árvore vazia e insere os valores na ordem da entrada
     raiz = None
 
     for valor in valores:
@@ -221,9 +246,11 @@ for caso in range(1, casos + 1):
     pos_ordem(raiz, pos)
 
     print(f"Case {caso}:")
+    # Rótulos exatos do enunciado: "Pre.: ", "In..: " e "Post: "
     print("Pre.: " + " ".join(pre))
     print("In..: " + " ".join(inf))
     print("Post: " + " ".join(pos))
+    # Linha em branco depois de TODO caso, inclusive o último
     print()
 ```
 
@@ -237,6 +264,11 @@ for caso in range(1, casos + 1):
 **Pegadinhas:** Fim por EOF: `try: input() except EOFError: break`. `I` não imprime nada. A saída é `x existe` ou `x nao existe` (sem acento).
 
 ```python
+# 1200 - Operações em ABP I
+# Assunto: ABP com letras.
+# Comandos: "I x" insere, "P x" pesquisa e INFIXA, PREFIXA e POSFIXA
+# imprimem a árvore. Lê até o fim do arquivo (EOF). As letras são
+# comparadas pela ordem ASCII (maiúsculas vêm antes das minúsculas).
 class No:
     def __init__(self, valor):
         self.valor = valor
@@ -256,6 +288,7 @@ def inserir(raiz, valor):
     return raiz
 
 
+# Busca: compara com o nó e desce por um lado só, descartando o outro
 def buscar(raiz, valor):
     if raiz is None:
         return False
@@ -269,6 +302,8 @@ def buscar(raiz, valor):
     return buscar(raiz.dir, valor)
 
 
+# Um percurso só para os três tipos: muda o momento em que o nó entra
+# no resultado (antes, entre ou depois das duas chamadas)
 def percurso(raiz, tipo, resultado):
     if raiz is None:
         return
@@ -295,6 +330,7 @@ while True:
     except EOFError:
         break
 
+    # comando[0] é o tipo; comando[1] é a letra (quando existe). "I" não imprime nada.
     if comando[0] == "I":
         raiz = inserir(raiz, comando[1])
 
@@ -302,8 +338,10 @@ while True:
         if buscar(raiz, comando[1]):
             print(comando[1], "existe")
         else:
+            # Saída sem acento, como no enunciado
             print(comando[1], "nao existe")
 
+    # Os outros comandos são INFIXA, PREFIXA ou POSFIXA
     else:
         resultado = []
         percurso(raiz, comando[0], resultado)
@@ -320,6 +358,11 @@ while True:
 **Pegadinhas:** `Case n:` e linha em branco depois de todo caso. Fila é `deque`, não `list.pop(0)`.
 
 ```python
+# 1466 - Percurso em Árvore por Nível
+# Assunto: ABP + BFS (busca em largura).
+# Monta a ABP e imprime os nós nível por nível, da esquerda para a direita.
+#
+# deque é uma fila: append() coloca no fim e popleft() tira da frente.
 from collections import deque
 
 class No:
@@ -341,6 +384,8 @@ def inserir(raiz, valor):
     return raiz
 
 
+# A fila começa com a raiz. Cada nó atendido manda os filhos para o fim
+# da fila, então um nível inteiro sai antes do próximo.
 def percurso_nivel(raiz):
     fila = deque()
     fila.append(raiz)
@@ -348,6 +393,7 @@ def percurso_nivel(raiz):
     resultado = []
 
     while fila:
+        # Atende quem está na frente da fila
         atual = fila.popleft()
 
         resultado.append(str(atual.valor))
@@ -376,6 +422,7 @@ for caso in range(1, casos + 1):
 
     print(f"Case {caso}:")
     print(" ".join(resultado))
+    # Linha em branco depois de TODO caso, inclusive o último
     print()
 ```
 
@@ -391,18 +438,27 @@ for caso in range(1, casos + 1):
 **Pegadinhas:** `1 4` e `4 1` são a mesma aresta: o código guarda `tuple(sorted((x, y)))` num `set`. A linha `V A` é lida mas o V não é usado.
 
 ```python
+# 1076 - Desenhando Labirintos
+# Assunto: grafo sem ciclo (árvore).
+# Sem ciclo, para desenhar tudo e voltar ao início sem levantar a caneta,
+# cada traço é feito 2 vezes (ida e volta). Resposta = 2 x número de
+# arestas DIFERENTES.
 casos = int(input())
 
 for _ in range(casos):
     inicio = int(input())
 
+    # v (vértices) é lido mas não é usado; a = quantidade de arestas
     v, a = map(int, input().split())
 
+    # set guarda cada aresta uma vez só
     arestas = set()
 
     for _ in range(a):
         x, y = map(int, input().split())
 
+        # sorted deixa "1 4" e "4 1" iguais: (1, 4). Assim a aresta repetida
+        # não é contada duas vezes.
         aresta = tuple(sorted((x, y)))
         arestas.add(aresta)
 
@@ -421,10 +477,16 @@ for _ in range(casos):
 **Pegadinhas:** Cada componente termina com vírgula (`a,c,`). Depois vem `N connected components` e uma linha em branco em todo caso. Vértice sem aresta também é componente.
 
 ```python
+# 1082 - Componentes Conexos
+# Assunto: grafo + DFS (busca em profundidade).
+# Cada DFS iniciada num vértice ainda não visitado descobre um componente
+# (uma "ilha"). Os vértices de cada componente saem em ordem alfabética.
 def dfs(grafo, vertice, visitados, componente):
+    # Marca como visitado para não passar de novo (o grafo pode ter ciclo)
     visitados.add(vertice)
     componente.append(vertice)
 
+    # Vai fundo em cada vizinho ainda não visitado (a recursão faz o papel da pilha)
     for vizinho in grafo[vertice]:
         if vizinho not in visitados:
             dfs(grafo, vizinho, visitados, componente)
@@ -435,8 +497,10 @@ casos = int(input())
 for caso in range(1, casos + 1):
     v, e = map(int, input().split())
 
+    # Lista de adjacência: grafo['a'] = lista de vizinhos de 'a'
     grafo = {}
 
+    # Os vértices são as v primeiras letras: chr(ord('a') + i) dá 'a', 'b', 'c'...
     for i in range(v):
         letra = chr(ord('a') + i)
         grafo[letra] = []
@@ -444,12 +508,15 @@ for caso in range(1, casos + 1):
     for _ in range(e):
         a, b = input().split()
 
+        # Grafo não direcionado: a aresta vale nos dois sentidos
         grafo[a].append(b)
         grafo[b].append(a)
 
     visitados = set()
     componentes = []
 
+    # Percorre os vértices em ordem; cada um ainda não visitado começa uma
+    # DFS nova, ou seja, um componente novo
     for vertice in sorted(grafo):
         if vertice not in visitados:
             componente = []
@@ -462,9 +529,11 @@ for caso in range(1, casos + 1):
     print(f"Case #{caso}:")
 
     for componente in componentes:
+        # Cada componente termina com vírgula: "a,c,"
         print(",".join(componente) + ",")
 
     print(f"{len(componentes)} connected components")
+    # Linha em branco depois de TODO caso, inclusive o último
     print()
 ```
 
@@ -478,21 +547,24 @@ for caso in range(1, casos + 1):
 **Pegadinhas:** Converter `e2` em `(4, 1)`: `ord(letra) - ord('a')` e `int(numero) - 1`. Origem igual ao destino dá 0. Lê até EOF.
 
 ```python
-# 1100 - Movimentos do Cavalo (nao existe no repositorio do professor)
-# Ideia: BFS (busca em largura). As 64 casas sao os vertices e cada pulo
-# em "L" e uma aresta. Como todo pulo custa 1, a primeira vez que a BFS
-# chega no destino e pelo menor numero de pulos (ela anda em "ondas").
+# 1100 - Movimentos do Cavalo (não existe no repositório do professor)
+# Ideia: BFS (busca em largura). As 64 casas são os vértices e cada pulo
+# em "L" é uma aresta. Como todo pulo custa 1, a primeira vez que a BFS
+# chega no destino é pelo menor número de pulos (ela anda em "ondas").
+#
+# deque é uma fila: append() coloca no fim e popleft() tira da frente.
 from collections import deque
 
+# As 8 jogadas possíveis do cavalo: quanto ele anda em (coluna, linha)
 pulos = [(1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2)]
 
 
 def bfs(origem, destino):
-    distancia = {origem: 0}          # serve tambem como "visitados"
+    distancia = {origem: 0}          # serve também como "visitados"
     fila = deque([origem])
 
     while fila:
-        casa = fila.popleft()        # atende quem esta na frente da fila
+        casa = fila.popleft()        # atende quem está na frente da fila
 
         if casa == destino:
             return distancia[casa]
@@ -502,6 +574,7 @@ def bfs(origem, destino):
         for dc, dl in pulos:
             nova = (coluna + dc, linha + dl)
 
+            # Só vale se a casa nova estiver dentro do tabuleiro 8x8
             dentro = 0 <= nova[0] < 8 and 0 <= nova[1] < 8
 
             if dentro and nova not in distancia:
@@ -517,12 +590,13 @@ while True:
     except EOFError:
         break
 
+    # Pula linhas em branco
     if not linha.strip():
         continue
 
     a, b = linha.split()
 
-    # "e2" vira (4, 1): letra -> coluna 0..7, numero -> linha 0..7
+    # "e2" vira (4, 1): letra -> coluna 0..7, número -> linha 0..7
     origem = (ord(a[0]) - ord('a'), int(a[1]) - 1)
     destino = (ord(b[0]) - ord('a'), int(b[1]) - 1)
 
@@ -541,10 +615,16 @@ while True:
 **Pegadinhas:** Os movimentos saem GRUDADOS (`IIIRIRRR`), e o professor usa `" ".join`. No impossível, imprime os movimentos feitos e depois ` Impossible` (com espaço antes).
 
 ```python
+# 1063 - Trilhos Novamente... Traçando Movimentos
+# Assunto: pilha (a estação funciona como uma pilha).
+# I = vagão entra na estação (empilha); R = vagão sai (desempilha).
+# Os movimentos saem grudados (IIIRIRRR); se não der, imprime o que
+# foi feito seguido de " Impossible". Para quando ler 0.
 while True:
     n = int(input())
     if n == 0:
         break
+    # split() separa as letras: "e t d a" vira ['e', 't', 'd', 'a']
     entrada = input().split()
     saida = input().split()
     pilha = []
@@ -552,13 +632,16 @@ while True:
     pos_entrada = 0
     pos_saida = 0
 
+    # pos_saida = próximo vagão que precisa sair, na ordem pedida
     while pos_saida < n:
 
+        # 1) Se ainda tem vagão chegando, ele entra na estação
         if pos_entrada < n:
             pilha.append(entrada[pos_entrada])
             movimentos.append("I")
             pos_entrada += 1
 
+        # 2) Enquanto o topo da pilha for o próximo vagão pedido, ele sai
         while (
             pilha
             and pos_saida < n
@@ -568,13 +651,14 @@ while True:
             movimentos.append("R")
             pos_saida += 1
 
+        # 3) Todos já entraram e o topo não é o vagão pedido: impossível
         if pos_entrada == n:
             if pos_saida < n and (
                 not pilha or pilha[-1] != saida[pos_saida]
             ):
                 break
-    # CORRECAO: os movimentos saem grudados (IIIRIRRR) e, quando nao der,
-    # imprime o que ja foi feito seguido de " Impossible".
+    # CORREÇÃO: os movimentos saem grudados (IIIRIRRR) e, quando não der,
+    # imprime o que já foi feito seguido de " Impossible".
     if pos_saida == n:
         print("".join(movimentos))
     else:
@@ -591,8 +675,14 @@ while True:
 **Pegadinhas:** Prioridades: `^` = 3, `*` `/` = 2, `+` `-` = 1. A função `prioridade` devolve 0 para `(`.
 
 ```python
+# 1077 - Infixa para Posfixa
+# Assunto: pilha de operadores.
+# Letras e números vão direto para a saída. Os operadores esperam na pilha
+# e saem quando chega um de prioridade menor ou igual, ou no fim.
+# Exemplo: (A*2+c-d)/2 vira A2*c+d-2/
 def prioridade(operador):
 
+    # Quanto maior o número, maior a prioridade. "(" cai no return 0.
     if operador == "^":
         return 3
 
@@ -617,6 +707,7 @@ for _ in range(n):
     for caractere in expressao:
 
         # Operandos
+        # isalnum() é True para letra ou número
         if caractere.isalnum():
 
             saida.append(caractere)
@@ -629,16 +720,20 @@ for _ in range(n):
         # Fecha parênteses
         elif caractere == ")":
 
+            # Desempilha tudo até achar o "(" correspondente
             while pilha and pilha[-1] != "(":
 
                 saida.append(pilha.pop())
 
+            # Descarta o próprio "(" (ele não vai para a saída)
             if pilha:
                 pilha.pop()
 
         # Operadores
         else:
 
+            # Antes de empilhar, tira da pilha os operadores de prioridade maior ou
+            # igual (eles precisam ser calculados antes)
             while (
                 pilha
                 and pilha[-1] != "("
@@ -654,6 +749,7 @@ for _ in range(n):
 
         saida.append(pilha.pop())
 
+    # join junta a lista numa string só, sem separador
     print("".join(saida))
 ```
 
@@ -667,16 +763,20 @@ for _ in range(n):
 **Pegadinhas:** O professor usa programação dinâmica e, para `SFBC`, liga S com B pulando o F: dá 1, mas o certo é 0. Lê até EOF.
 
 ```python
+# 1242 - Ácido Ribonucleico Alienígena
+# Assunto: pilha (igual a conferir parênteses).
+# B liga com S e C liga com F. Se a base nova liga com a do topo da pilha,
+# as duas se ligam e saem; senão, a base nova é empilhada.
 def pode_ligar(a, b):
     return (a == 'B' and b == 'S') or \
            (a == 'S' and b == 'B') or \
            (a == 'C' and b == 'F') or \
            (a == 'F' and b == 'C')
 
-# CORRECAO: a versao do repositorio usava programacao dinamica (DP), que liga
+# CORREÇÃO: a versão do repositório usava programação dinâmica (DP), que liga
 # bases "pulando" as do meio. Para "SFBC" ela ligava S com B e dava 1, mas o
-# certo e 0: quando um trecho dobra, TODAS as bases dele precisam se ligar.
-# Isso e o mesmo que conferir parenteses: usa PILHA.
+# certo é 0: quando um trecho dobra, TODAS as bases dele precisam se ligar.
+# Isso é o mesmo que conferir parênteses: usa PILHA.
 while True:
     try:
         fita = input().strip()
@@ -687,7 +787,7 @@ while True:
     ligacoes = 0
 
     for base in fita:
-        # a base nova liga com a do topo? entao as duas somem (como "(" com ")")
+        # A base nova liga com a do topo? Então as duas somem (como "(" com ")")
         if pilha and pode_ligar(pilha[-1], base):
             pilha.pop()
             ligacoes += 1
@@ -709,6 +809,13 @@ while True:
 **Pegadinhas:** Remover de estrutura vazia elimina ela. Ordem dos testes: 0 sobrando = `impossible`, mais de 1 = `not sure`. Lê até EOF.
 
 ```python
+# 1340 - Eu Posso Adivinhar a Estrutura de Dados!
+# Assunto: pilha, fila e fila de prioridade ao mesmo tempo.
+# Simula as três estruturas com as mesmas operações e elimina a que
+# devolver um valor diferente do esperado. Lê até o fim do arquivo (EOF).
+#
+# heapq é um heap de MÍNIMO (heappop tira o menor). Para tirar o MAIOR
+# primeiro, guardamos -valor e negamos de novo ao tirar.
 from collections import deque
 import heapq
 
@@ -723,6 +830,7 @@ while True:
     fila = deque()
     prioridade = []
 
+    # Começa achando que pode ser qualquer uma das três
     eh_pilha = True
     eh_fila = True
     eh_prioridade = True
@@ -741,9 +849,11 @@ while True:
         else:
 
             # Verificar PILHA
+            # Remover de uma estrutura vazia já elimina ela
             if not pilha:
                 eh_pilha = False
             else:
+                # Pilha: sai o ÚLTIMO que entrou
                 removido = pilha.pop()
 
                 if removido != valor:
@@ -753,6 +863,7 @@ while True:
             if not fila:
                 eh_fila = False
             else:
+                # Fila: sai o PRIMEIRO que entrou
                 removido = fila.popleft()
 
                 if removido != valor:
@@ -762,11 +873,13 @@ while True:
             if not prioridade:
                 eh_prioridade = False
             else:
+                # Fila de prioridade: sai o MAIOR (o sinal de menos desfaz o -valor)
                 removido = -heapq.heappop(prioridade)
 
                 if removido != valor:
                     eh_prioridade = False
 
+    # True vale 1 e False vale 0: a soma diz quantas estruturas ainda são possíveis
     possibilidades = sum([
         eh_pilha,
         eh_fila,
@@ -801,12 +914,18 @@ while True:
 **Pegadinhas:** Não precisa de desempate manual: a estabilidade do sort já mantém a ordem original. `key=lambda p: -len(p)` daria o mesmo resultado.
 
 ```python
+# 1244 - Ordenação por Tamanho
+# Assunto: ordenação estável.
+# Ordena as palavras da maior para a menor. Palavras do mesmo tamanho
+# mantêm a ordem em que apareceram.
 n = int(input())
 
 for _ in range(n):
 
     palavras = input().split()
 
+    # key=len ordena pelo tamanho; reverse=True vai do maior para o menor.
+    # O sort do Python é ESTÁVEL: nos empates, a ordem original é mantida.
     palavras.sort(key=len, reverse=True)
 
     print(" ".join(palavras))
@@ -822,7 +941,12 @@ for _ in range(n):
 **Pegadinhas:** A entrada NÃO tem a quantidade de casos: vai até o fim do arquivo. O professor faz `int(input())` e quebra na primeira linha (`AAABBC`). Linha em branco só ENTRE os blocos.
 
 ```python
-# CORRECAO: a entrada NAO tem a quantidade de casos; vai ate o fim do arquivo (EOF).
+# 1251 - Diga-me a Frequência
+# Assunto: dicionário (dict) + ordenação com tupla.
+# Conta quantas vezes cada caractere aparece e imprime "código ASCII" e
+# "frequência": menor frequência primeiro; no empate, maior código primeiro.
+#
+# CORREÇÃO: a entrada NÃO tem a quantidade de casos; vai até o fim do arquivo (EOF).
 caso = 0
 
 while True:
@@ -832,7 +956,7 @@ while True:
     except EOFError:
         break
 
-    # linha em branco ENTRE dois conjuntos de saida
+    # Linha em branco ENTRE dois conjuntos de saída
     if caso > 0:
         print()
     caso += 1
@@ -841,6 +965,7 @@ while True:
 
     for caractere in texto:
 
+        # ord('A') = 65: o código ASCII do caractere
         codigo = ord(caractere)
 
         if codigo not in frequencia:
@@ -850,6 +975,8 @@ while True:
 
     caracteres = list(frequencia.keys())
 
+    # A chave é uma tupla: ordena pela frequência e, no empate, por -codigo
+    # (o sinal de menos inverte a ordem: maior código primeiro)
     caracteres.sort(
         key=lambda codigo: (frequencia[codigo], -codigo)
     )
@@ -869,6 +996,9 @@ while True:
 **Pegadinhas:** Linha em branco só ENTRE dois casos. O professor imprime também depois do último.
 
 ```python
+# 1258 - Camisetas
+# Assunto: ordenação com vários critérios.
+# Ordena por cor, depois por tamanho (P, M, G) e depois por nome.
 caso = 0
 
 while True:
@@ -878,7 +1008,7 @@ while True:
     if n == 0:
         break
 
-    # CORRECAO: linha em branco so ENTRE dois casos, nao depois do ultimo
+    # CORREÇÃO: linha em branco só ENTRE dois casos, não depois do último
     if caso > 0:
         print()
     caso += 1
@@ -892,6 +1022,9 @@ while True:
 
         camisetas.append((cor, tamanho, nome))
 
+    # A chave é uma tupla (cor, tamanho, nome): compara a cor; no empate, o
+    # tamanho; no empate, o nome. O dict troca P, M, G por 0, 1, 2 para o
+    # tamanho sair nessa ordem.
     camisetas.sort(
         key=lambda x: (
             x[0],
@@ -917,33 +1050,43 @@ while True:
 **Pegadinhas:** Toda linha termina com ` \` (espaço e barra). Em Python, a barra se escreve `"\\"`. O professor não imprime a barra. Linha em branco só ENTRE casos.
 
 ```python
+# 1256 - Tabelas Hash
+# Assunto: tabela hash com encadeamento.
+# Cada chave vai para a posição chave % m (resto da divisão) e entra no
+# fim da lista daquela posição. Cada linha da saída fica assim:
+# "2 -> 2 -> 51 -> 86 -> \" (a posição, as chaves e uma barra no fim).
 casos = int(input())
 
 for caso in range(casos):
 
     m, c = map(int, input().split())
 
+    # Uma lista vazia para cada posição. Não use [[]] * m: as m posições
+    # seriam a MESMA lista.
     tabela = [[] for _ in range(m)]
 
     valores = list(map(int, input().split()))
 
     for valor in valores:
 
+        # Função de hash: o resto da divisão por m
         posicao = valor % m
 
         tabela[posicao].append(valor)
 
     for i in range(m):
 
+        # end="" não pula linha: o resto vai sendo impresso na mesma linha
         print(f"{i} ->", end="")
 
         for valor in tabela[i]:
 
             print(f" {valor} ->", end="")
 
-        # CORRECAO: toda linha termina com " \" (o "\\" no Python imprime uma barra so)
+        # CORREÇÃO: toda linha termina com " \" (o "\\" no Python imprime uma barra só)
         print(" \\")
 
+    # Linha em branco só ENTRE dois casos
     if caso < casos - 1:
         print()
 ```
@@ -958,6 +1101,12 @@ for caso in range(casos):
 **Pegadinhas:** A média tem 2 casas SEM arredondar (truncada): `math.floor(media * 100) / 100`. Com `:.2f` direto, 13.2857 vira 13.29 e o certo é 13.28. Linha em branco só ENTRE casos, nunca no fim.
 
 ```python
+# 1023 - Estiagem
+# Assunto: dicionário (dict) + ordenação.
+# Para cada cidade, agrupa os moradores pelo consumo por pessoa e calcula
+# o consumo médio geral com 2 casas TRUNCADAS (sem arredondar).
+#
+# math.floor arredonda para baixo: math.floor(1328.57) = 1328.
 import math
 
 caso = 1
@@ -969,10 +1118,11 @@ while True:
     if n == 0:
         break
 
-    # CORRECAO: linha em branco so ENTRE dois casos (o enunciado proibe no fim)
+    # CORREÇÃO: linha em branco só ENTRE dois casos (o enunciado proíbe no fim)
     if caso > 1:
         print()
 
+    # consumo[consumo por pessoa] = quantos moradores consomem esse valor
     consumo = {}
 
     total_pessoas = 0
@@ -985,12 +1135,15 @@ while True:
         total_pessoas += pessoas
         total_consumo += quantidade
 
+        # "//" é a divisão inteira: o consumo por pessoa arredondado para baixo
         consumo_por_pessoa = quantidade // pessoas
 
+        # dict.get(chave, 0) devolve o valor da chave, ou 0 se ela ainda não existe
         consumo[consumo_por_pessoa] = consumo.get(
             consumo_por_pessoa, 0
         ) + pessoas
 
+    # items() devolve os pares (consumo, moradores); sorted ordena pelo consumo
     valores = sorted(consumo.items())
 
     print(f"Cidade# {caso}:")
@@ -1004,10 +1157,11 @@ while True:
 
     print(" ".join(resultado))
 
-    # CORRECAO: o enunciado pede 2 casas SEM arredondar, ou seja, truncar.
-    # {media:.2f} sozinho arredonda: 186/14 = 13.2857 viraria 13.29 (o certo e 13.28).
+    # CORREÇÃO: o enunciado pede 2 casas SEM arredondar, ou seja, truncar.
+    # Só com {media:.2f}, 186/14 = 13.2857 viraria 13.29 (o certo é 13.28).
     media = math.floor(total_consumo / total_pessoas * 100) / 100
 
+    # :.2f formata com 2 casas decimais
     print(f"Consumo medio: {media:.2f} m3.")
 
     caso += 1
@@ -1025,12 +1179,17 @@ while True:
 **Pegadinhas:** Com 1 ou 2, mantém como está. Detalhe: com 128 a 255 repetições, `chr()` vira caractere fora do ASCII, e o Python imprime em UTF-8 (2 bytes). A linha `sys.stdout.reconfigure(encoding="latin-1")` resolve. Os exemplos do enunciado não pegam isso.
 
 ```python
+# 1236 - Compactação de texto
+# Assunto: varredura de sequências numa string.
+# Três ou mais zeros seguidos viram "#" + chr(quantidade); três ou mais
+# espaços viram "$" + chr(quantidade). Uma ou duas repetições ficam como
+# estão. chr(número) devolve o caractere daquele código: chr(35) = "#".
 import sys
 
-# CORRECAO: com 128 a 255 repeticoes, chr(quantidade) vira um caractere fora do
-# ASCII. Sem esta linha, o Python o imprime em UTF-8 (2 bytes) e a saida nao bate
-# com a esperada, que tem 1 byte por caractere. Os exemplos do enunciado nao pegam
-# isso porque as contagens deles sao pequenas (35, 38 e 44).
+# CORREÇÃO: com 128 a 255 repetições, chr(quantidade) vira um caractere fora do
+# ASCII. Sem esta linha, o Python o imprime em UTF-8 (2 bytes) e a saída não bate
+# com a esperada, que tem 1 byte por caractere. Os exemplos do enunciado não pegam
+# isso porque as contagens deles são pequenas (35, 38 e 44).
 sys.stdout.reconfigure(encoding="latin-1")
 
 n = int(input())
@@ -1042,6 +1201,7 @@ for _ in range(n):
     resultado = []
     i = 0
 
+    # i anda pela linha; cada bloco abaixo consome uma sequência inteira
     while i < len(texto):
 
         # Contagem de zeros consecutivos
@@ -1057,6 +1217,7 @@ for _ in range(n):
             # Só compacta se houver pelo menos 3
             if quantidade >= 3:
 
+                # Um caractere só guarda até 255: sequências maiores viram vários blocos
                 while quantidade > 255:
 
                     resultado.append('#')
@@ -1119,21 +1280,29 @@ for _ in range(n):
 **Pegadinhas:** Para quando vier `0 0 0 0`.
 
 ```python
+# 1087 - Dama
+# Assunto: casos fixos (matemática).
+# A dama anda quantas casas quiser na linha, na coluna ou na diagonal.
+# Por isso a resposta é sempre 0, 1 ou 2 movimentos. Para quando ler 0 0 0 0.
 while True:
     x1, y1, x2, y2 = map(int, input().split())
 
     if x1 == 0 and y1 == 0 and x2 == 0 and y2 == 0:
         break
 
+    # Já está no destino
     if x1 == x2 and y1 == y2:
         print(0)
 
+    # Mesma linha ou mesma coluna: 1 movimento
     elif x1 == x2 or y1 == y2:
         print(1)
 
+    # Mesma diagonal: andou o mesmo tanto na horizontal e na vertical
     elif abs(x1 - x2) == abs(y1 - y2):
         print(1)
 
+    # Qualquer outra casa: 2 movimentos (passando por uma casa intermediária)
     else:
         print(2)
 ```
@@ -1150,6 +1319,11 @@ while True:
 **Pegadinhas:** Os cantos do retângulo podem vir em qualquer ordem (o exemplo tem `P 0 1 1 0`): use `min` e `max` antes de consultar. O professor não faz isso e o exemplo dá 0 em vez de 270. As coordenadas começam em 0 e a BIT em 1, daí o `+1`. Linha em branco depois de todo caso.
 
 ```python
+# 1112 - Schweisen
+# Assunto: árvore de Fenwick 2D (BIT), soma em retângulo.
+# "A n x y" soma n na posição (x, y); "P x1 y1 x2 y2" pergunta o total do
+# retângulo, que é multiplicado pelo preço. A BIT faz as duas operações em
+# O(log X * log Y), sem percorrer o retângulo inteiro. Para quando ler 0 0 0.
 while True:
     X, Y, preco = map(int, input().split())
 
@@ -1157,8 +1331,10 @@ while True:
         break
     Q = int(input())
 
+    # Matriz (X+1) x (Y+1): a BIT usa os índices a partir de 1
     bit = [[0] * (Y + 1) for _ in range(X + 1)]
     def atualizar(x, y, valor):
+        # As coordenadas chegam a partir de 0 e a BIT começa em 1
         x += 1
         y += 1
 
@@ -1167,9 +1343,11 @@ while True:
 
             while yy <= Y:
                 bit[x][yy] += valor
+                # x & -x isola o último bit 1 de x: é o "pulo" de cada posição da BIT
                 yy += yy & -yy
 
             x += x & -x
+    # Soma de tudo de (0, 0) até (x, y)
     def consultar(x, y):
         x += 1
         y += 1
@@ -1186,6 +1364,8 @@ while True:
             x -= x & -x
 
         return resultado
+    # Inclusão-exclusão: o retângulo grande, menos as duas faixas, mais o
+    # canto que foi tirado duas vezes
     def retangulo(x1, y1, x2, y2):
         return (
             consultar(x2, y2)
@@ -1208,13 +1388,14 @@ while True:
             x2 = int(dados[3])
             y2 = int(dados[4])
 
-            # CORRECAO: os cantos podem vir em qualquer ordem (o exemplo tem P 0 1 1 0).
+            # CORREÇÃO: os cantos podem vir em qualquer ordem (o exemplo tem P 0 1 1 0).
             x1, x2 = min(x1, x2), max(x1, x2)
             y1, y2 = min(y1, y2), max(y1, y2)
 
             quantidade = retangulo(x1, y1, x2, y2)
 
             print(quantidade * preco)
+    # Linha em branco depois de TODO caso, inclusive o último
     print()
 ```
 
@@ -1230,12 +1411,20 @@ while True:
 **Pegadinhas:** A saída mostra as duas frações: `10/8 = 5/4`. A leitura separa os 7 pedaços: `n1, _, d1, operador, n2, _, d2 = input().split()`.
 
 ```python
+# 1022 - TDA Racional
+# Assunto: frações.
+# Para cada linha "N1 / D1 op N2 / D2", imprime o resultado sem simplificar
+# e depois simplificado: "10/8 = 5/4".
+#
+# gcd = máximo divisor comum (biblioteca math). Exemplo: gcd(10, 8) = 2.
 from math import gcd
 
 n = int(input())
 
 for _ in range(n):
 
+    # split() separa pelos espaços: "1 / 2 + 3 / 4" vira 7 pedaços.
+    # Os "_" guardam as barras "/", que não são usadas.
     n1, _, d1, operador, n2, _, d2 = input().split()
 
     n1 = int(n1)
@@ -1243,6 +1432,7 @@ for _ in range(n):
     n2 = int(n2)
     d2 = int(d2)
 
+    # Fórmulas de frações. Exemplo: a/b + c/d = (a*d + c*b) / (b*d)
     if operador == "+":
         numerador = n1 * d2 + n2 * d1
         denominador = d1 * d2
@@ -1269,6 +1459,7 @@ for _ in range(n):
         abs(denominador)
     )
 
+    # Divide os dois pelo MDC ("//" é a divisão inteira)
     numerador //= divisor
     denominador //= divisor
 
@@ -1293,10 +1484,18 @@ for _ in range(n):
 **Pegadinhas:** Confira `pos < n and marmores[pos] == numero` (o `bisect` devolve posição mesmo se o número não existir). A posição impressa é `pos + 1`.
 
 ```python
+# 1025 - Onde está o Mármore?
+# Assunto: ordenação + busca binária.
+# Ordena os mármores e, para cada consulta, diz em que posição (contando
+# a partir de 1) está a PRIMEIRA ocorrência do número.
+#
+# bisect_left(lista, x) faz busca binária numa lista ORDENADA e devolve a
+# primeira posição onde x poderia entrar sem quebrar a ordem.
 from bisect import bisect_left
 
 caso = 1
 
+# Lê casos até aparecer "0 0"
 while True:
     n, q = map(int, input().split())
 
@@ -1308,6 +1507,7 @@ while True:
     for _ in range(n):
         marmores.append(int(input()))
 
+    # A busca binária só funciona com a lista ordenada
     marmores.sort()
 
     print(f"CASE# {caso}:")
@@ -1317,7 +1517,10 @@ while True:
 
         pos = bisect_left(marmores, numero)
 
+        # pos < n evita erro quando o número é maior que todos (bisect devolve n).
+        # marmores[pos] == numero confirma que o número existe de verdade.
         if pos < n and marmores[pos] == numero:
+            # +1 porque o enunciado conta as posições a partir de 1
             print(f"{numero} found at {pos+1}")
         else:
             print(f"{numero} not found")
@@ -1335,6 +1538,11 @@ while True:
 **Pegadinhas:** Lê até o fim do arquivo (EOF). Só os parênteses importam; o resto da expressão é ignorado.
 
 ```python
+# 1068 - Balanço de Parênteses I
+# Assunto: pilha.
+# Cada "(" é empilhado e cada ")" desempilha o seu par. Está correta se
+# nenhum ")" aparecer com a pilha vazia e se não sobrar nada no fim.
+# Lê até o fim do arquivo (EOF).
 while True:
     try:
         expressao = input()
@@ -1344,22 +1552,26 @@ while True:
 
         for caractere in expressao:
 
+            # Abre parêntese: empilha
             if caractere == '(':
                 pilha.append(caractere)
 
             elif caractere == ')':
 
+                # Fechou sem ter aberto: já está incorreta
                 if len(pilha) == 0:
                     correta = False
                     break
 
                 pilha.pop()
 
+        # Se sobrou "(" na pilha, algum parêntese foi aberto e nunca fechado
         if correta and len(pilha) == 0:
             print("correct")
         else:
             print("incorrect")
 
+    # input() lança EOFError quando a entrada acaba
     except EOFError:
         break
 ```
@@ -1374,6 +1586,10 @@ while True:
 **Pegadinhas:** Um `>` com a pilha vazia não faz nada.
 
 ```python
+# 1069 - Diamantes e Areia
+# Assunto: pilha.
+# Cada "<" é empilhado; cada ">" que encontra um "<" na pilha forma
+# um diamante. A areia (".") é ignorada.
 n = int(input())
 
 for _ in range(n):
@@ -1390,6 +1606,7 @@ for _ in range(n):
 
         elif caractere == '>':
 
+            # Só forma diamante se houver um "<" esperando na pilha
             if pilha:
                 pilha.pop()
                 diamantes += 1
@@ -1407,12 +1624,12 @@ for _ in range(n):
 **Pegadinhas:** O repositório não tem o enunciado (.png) desta atividade. O código foi mantido como está, com um aviso no topo. Pergunte ao professor qual é o enunciado certo.
 
 ```python
-# ATENCAO: este arquivo NAO resolve o problema 1083 do beecrowd
-# ("LEXSIM - Avaliador Sintatico e Lexico", que converte expressoes para
+# ATENÇÃO: este arquivo NÃO resolve o problema 1083 do beecrowd
+# ("LEXSIM - Avaliador Sintático e Léxico", que converte expressões para
 # posfixa e acusa "Lexical Error!" e "Syntax Error!"). Ele trata de
-# transferencias entre reservas de bancos, outro problema. O repositorio do
-# professor nao tem o enunciado (.png) desta atividade, entao o codigo foi
-# mantido como esta e NAO foi conferido.
+# transferências entre reservas de bancos, outro problema. O repositório do
+# professor não tem o enunciado (.png) desta atividade, então o código foi
+# mantido como está e NÃO foi conferido.
 while True:
 
     B, N = map(int, input().split())
@@ -1426,9 +1643,11 @@ while True:
 
         A, C, V = map(int, input().split())
 
+        # O banco A transfere V para o banco C (as posições da lista começam em 0)
         reservas[A - 1] -= V
         reservas[C - 1] += V
 
+    # print(*lista) imprime os itens separados por espaço
     print(*reservas)
 ```
 
@@ -1442,13 +1661,20 @@ while True:
 **Pegadinhas:** O N e a sequência vêm na MESMA linha (`5 1 5 3 4 2`). O professor lia o N sozinho e quebrava.
 
 ```python
+# 1088 - Bolhas e Baldes
+# Assunto: merge sort contando inversões.
+# Cada jogada desfaz exatamente uma inversão (par fora de ordem). Por isso,
+# quem ganha depende só da PARIDADE do total de inversões: par = Carlos,
+# ímpar = Marcelo. O merge sort conta as inversões em O(n log n).
 def merge_sort(vetor):
 
+    # Lista com 0 ou 1 elemento já está ordenada e não tem inversões
     if len(vetor) <= 1:
         return vetor, 0
 
     meio = len(vetor) // 2
 
+    # Divide ao meio, ordena cada metade e soma as inversões de dentro delas
     esquerda, inv_esquerda = merge_sort(vetor[:meio])
     direita, inv_direita = merge_sort(vetor[meio:])
 
@@ -1459,6 +1685,7 @@ def merge_sort(vetor):
 
     inversoes = inv_esquerda + inv_direita
 
+    # Intercala as duas metades ordenadas (o "merge")
     while i < len(esquerda) and j < len(direita):
 
         if esquerda[i] <= direita[j]:
@@ -1484,7 +1711,7 @@ def merge_sort(vetor):
 
 while True:
 
-    # CORRECAO: o N e a sequencia vem na MESMA linha ("5 1 5 3 4 2").
+    # CORREÇÃO: o N e a sequência vêm na MESMA linha ("5 1 5 3 4 2").
     # O original lia o N sozinho com int(input()) e quebrava.
     dados = list(map(int, input().split()))
 
@@ -1495,6 +1722,7 @@ while True:
 
     vetor = dados[1:]
 
+    # Só o número de inversões importa (a lista ordenada é ignorada com "_")
     _, inversoes = merge_sort(vetor)
 
     if inversoes % 2 == 0:
@@ -1513,6 +1741,13 @@ while True:
 **Pegadinhas:** Com n = 1 não há descarte, e a linha deve ser `Discarded cards:` sem espaço no fim. O `print` com vírgula do professor deixava o espaço.
 
 ```python
+# 1110 - Jogando Cartas Fora
+# Assunto: fila (deque).
+# Enquanto houver 2 ou mais cartas: descarta a do topo e manda a
+# seguinte para o fim do monte.
+#
+# deque(range(1, n + 1)) cria a fila 1, 2, ..., n. popleft() tira da
+# frente e append() coloca no fim.
 from collections import deque
 
 while True:
@@ -1528,12 +1763,14 @@ while True:
 
     while len(fila) > 1:
 
+        # Descarta a carta do topo
         descartadas.append(str(fila.popleft()))
 
+        # A carta seguinte vai para o fim do monte
         fila.append(fila.popleft())
 
-    # CORRECAO: com n = 1 nao ha carta descartada, e o print com virgula
-    # deixaria um espaco sobrando no fim ("Discarded cards: ").
+    # CORREÇÃO: com n = 1 não há carta descartada, e o print com vírgula
+    # deixaria um espaço sobrando no fim ("Discarded cards: ").
     if descartadas:
         print("Discarded cards:", ", ".join(descartadas))
     else:
@@ -1551,6 +1788,11 @@ while True:
 **Pegadinhas:** Cada número ocupa 3 posições (`f"{x:3d}"`) e o par sai junto, sem vírgula entre os dois: `  4  8,  9  5`. O professor imprimia `4,8,9,5`.
 
 ```python
+# 1119 - The Dole Queue (fila circular)
+# Assunto: lista circular com um vetor de "ativos".
+# Um contador anda k pessoas no sentido horário e o outro anda m no
+# anti-horário, pulando quem já saiu. Cada rodada tira as pessoas
+# escolhidas; se os dois escolherem a mesma, ela sai sozinha.
 while True:
 
     n, k, m = map(int, input().split())
@@ -1574,6 +1816,8 @@ while True:
         # Contagem K no sentido horário
         contador = k
 
+        # Conta k pessoas ATIVAS a partir de pos_k (quem já saiu não conta).
+        # O % n faz a contagem dar a volta no círculo.
         while contador > 0:
 
             if ativas[pos_k]:
@@ -1600,7 +1844,7 @@ while True:
         # As duas contagens encontraram a mesma pessoa
         if pessoa_k == pessoa_m:
 
-            # CORRECAO: cada numero ocupa 3 posicoes ("%3d")
+            # CORREÇÃO: cada número ocupa 3 posições ("%3d")
             resultado.append(f"{pessoa_k:3d}")
 
             ativas[pos_k] = False
@@ -1610,7 +1854,7 @@ while True:
         # Encontraram pessoas diferentes
         else:
 
-            # CORRECAO: o par sai junto, sem virgula entre os dois ("  4  8")
+            # CORREÇÃO: o par sai junto, sem vírgula entre os dois ("  4  8")
             resultado.append(f"{pessoa_k:3d}{pessoa_m:3d}")
 
             ativas[pos_k] = False
@@ -1623,6 +1867,7 @@ while True:
         pos_k = (pos_k + 1) % n
         pos_m = (pos_m - 1) % n
 
+    # Os grupos são separados por vírgula: "  4  8,  9  5, ..."
     print(",".join(resultado))
 ```
 
@@ -1636,6 +1881,10 @@ while True:
 **Pegadinhas:** Com L até 50, O(n²) é suficiente.
 
 ```python
+# 1162 - Organizador de Vagões
+# Assunto: ordenação contando trocas (insertion sort).
+# Cada troca de dois vagões vizinhos fora de ordem conta 1. O total é
+# o número de inversões da sequência.
 casos = int(input())
 
 for _ in range(casos):
@@ -1650,8 +1899,10 @@ for _ in range(casos):
 
         j = i
 
+        # Leva o vagão j para a esquerda enquanto ele for menor que o anterior
         while j > 0 and vagoes[j] < vagoes[j - 1]:
 
+            # Troca os dois vizinhos (o Python troca numa linha só)
             vagoes[j], vagoes[j - 1] = vagoes[j - 1], vagoes[j]
 
             trocas += 1
@@ -1671,6 +1922,11 @@ for _ in range(casos):
 **Pegadinhas:** O professor usava a ficha de quem ficou no lugar da criança removida. Na 1ª rodada, a contagem começa na criança ao lado da primeira.
 
 ```python
+# 1167 - Acampamento de Férias
+# Assunto: lista circular (problema de Josefo).
+# A criança sorteada sai do círculo, e o valor da ficha DELA define a
+# próxima contagem: ímpar anda num sentido, par anda no outro. A última
+# que sobrar vence.
 while True:
 
     n = int(input())
@@ -1682,12 +1938,13 @@ while True:
 
     for _ in range(n):
         nome, valor = input().split()
+        # Cada criança é [nome, valor da ficha]
         criancas.append([nome, int(valor)])
 
-    # CORRECAO: a contagem seguinte usa a ficha da crianca que ACABOU DE SAIR
-    # (o original usava a ficha de quem ficou no lugar dela) e comeca na
-    # crianca ao lado de quem saiu. Impar = sentido da lista (posicao + 1),
-    # par = sentido contrario (posicao - 1).
+    # CORREÇÃO: a contagem seguinte usa a ficha da criança que ACABOU DE SAIR
+    # (o original usava a ficha de quem ficou no lugar dela) e começa na
+    # criança ao lado de quem saiu. Ímpar = sentido da lista (posição + 1),
+    # par = sentido contrário (posição - 1).
     posicao = 0
     valor = criancas[0][1]
     primeira = True
@@ -1695,14 +1952,16 @@ while True:
     while len(criancas) > 1:
 
         if valor % 2 == 1:
-            # na 1a rodada conta a partir da crianca 1 (ao lado da 0);
-            # depois, a partir de quem ocupou o lugar da que saiu
+            # Na 1ª rodada, conta a partir da criança 1 (ao lado da 0);
+            # depois, a partir de quem ocupou o lugar da que saiu.
             inicio = posicao + 1 if primeira else posicao
             posicao = (inicio + valor - 1) % len(criancas)
         else:
+            # Par: anda para trás. O % com número negativo dá a volta: -1 % 5 = 4
             posicao = (posicao - valor) % len(criancas)
 
         primeira = False
+        # pop tira a criança da lista e devolve ela; [1] pega o valor da ficha
         valor = criancas.pop(posicao)[1]
 
     print(f"Vencedor(a): {criancas[0][0]}")
@@ -1718,6 +1977,11 @@ while True:
 **Pegadinhas:** Lê até EOF. Todos os telefones de um caso têm o mesmo tamanho.
 
 ```python
+# 1211 - Lista Telefônica Econômica
+# Assunto: ordenação + prefixo comum.
+# Ordenando os telefones, cada número fica ao lado do mais parecido com
+# ele. A economia é a soma dos dígitos iniciais iguais aos do número anterior.
+# Lê casos até o fim do arquivo (EOF).
 while True:
 
     try:
@@ -1741,6 +2005,7 @@ while True:
 
         j = 0
 
+        # Conta quantos dígitos do começo são iguais aos do número anterior
         while j < len(atual) and atual[j] == anterior[j]:
             j += 1
 
@@ -1759,8 +2024,17 @@ while True:
 **Pegadinhas:** O repositório não tem o .png; conferido com entradas aleatórias contra outra solução.
 
 ```python
+# 1215 - Primeiro Dicionário de Andy
+# Assunto: conjunto (set) + ordenação.
+# Junta todas as palavras do texto, em minúsculas e sem repetir, e imprime
+# em ordem alfabética.
+#
+# re é a biblioteca de expressões regulares. re.findall(r"[a-zA-Z]+", linha)
+# devolve todas as sequências de letras da linha: "Hello, world" vira
+# ['Hello', 'world'].
 import re
 
+# set não guarda repetidos
 palavras = set()
 
 while True:
@@ -1773,6 +2047,7 @@ while True:
     for palavra in re.findall(r"[a-zA-Z]+", linha):
         palavras.add(palavra.lower())
 
+# sorted(set) devolve uma lista em ordem alfabética
 for palavra in sorted(palavras):
     print(palavra)
 ```
@@ -1787,6 +2062,9 @@ for palavra in sorted(palavras):
 **Pegadinhas:** Um número por linha, tanto na entrada quanto na saída.
 
 ```python
+# 1259 - Pares e Ímpares
+# Assunto: ordenação.
+# Primeiro os pares em ordem crescente, depois os ímpares em ordem decrescente.
 n = int(input())
 
 pares = []
@@ -1796,12 +2074,14 @@ for _ in range(n):
 
     numero = int(input())
 
+    # % 2 é o resto da divisão por 2: resto 0 = par
     if numero % 2 == 0:
         pares.append(numero)
     else:
         impares.append(numero)
 
 pares.sort()
+# reverse=True ordena do maior para o menor
 impares.sort(reverse=True)
 
 for numero in pares:
@@ -1821,6 +2101,12 @@ for numero in impares:
 **Pegadinhas:** Se o carro que entra sai DEPOIS do carro logo abaixo, ele bloqueia esse carro: é impossível. O professor tinha `pass` nesse ponto. Sem .png no repositório; conferido contra uma simulação.
 
 ```python
+# 1523 - Estacionamento Linear
+# Assunto: pilha.
+# O estacionamento é um corredor com uma entrada só: o último carro que
+# entra é o primeiro que pode sair. A pilha guarda o horário de saída
+# de cada carro. É impossível se faltar vaga ou se um carro bloquear
+# a saída de outro.
 while True:
 
     n, capacidade = map(int, input().split())
@@ -1834,6 +2120,7 @@ while True:
         entrada, saida = map(int, input().split())
         carros.append((entrada, saida))
 
+    # Ordena pelo horário de chegada (o 1º item de cada tupla)
     carros.sort()
 
     pilha = []
@@ -1857,9 +2144,9 @@ while True:
         # Se o carro do topo possui saída anterior
         # à saída de algum carro que está abaixo,
         # a ordem não pode ser respeitada.
-        # CORRECAO: o original tinha "pass" aqui e nunca marcava como impossivel.
-        # Se o carro que entrou sai DEPOIS do que esta logo abaixo dele, ele
-        # bloqueia a saida daquele carro (o estacionamento e uma pilha).
+        # CORREÇÃO: o original tinha "pass" aqui e nunca marcava como impossível.
+        # Se o carro que entrou sai DEPOIS do que está logo abaixo dele, ele
+        # bloqueia a saída daquele carro (o estacionamento é uma pilha).
         if len(pilha) >= 2 and pilha[-1] > pilha[-2]:
             possivel = False
             break
