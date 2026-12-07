@@ -1,4 +1,9 @@
-# CORRECAO: a entrada NAO tem a quantidade de casos; vai ate o fim do arquivo (EOF).
+# 1251 - Diga-me a Frequência
+# Assunto: dicionário (dict) + ordenação com tupla.
+# Conta quantas vezes cada caractere aparece e imprime "código ASCII" e
+# "frequência": menor frequência primeiro; no empate, maior código primeiro.
+#
+# CORREÇÃO: a entrada NÃO tem a quantidade de casos; vai até o fim do arquivo (EOF).
 caso = 0
 
 while True:
@@ -8,7 +13,7 @@ while True:
     except EOFError:
         break
 
-    # linha em branco ENTRE dois conjuntos de saida
+    # Linha em branco ENTRE dois conjuntos de saída
     if caso > 0:
         print()
     caso += 1
@@ -17,6 +22,7 @@ while True:
 
     for caractere in texto:
 
+        # ord('A') = 65: o código ASCII do caractere
         codigo = ord(caractere)
 
         if codigo not in frequencia:
@@ -26,6 +32,8 @@ while True:
 
     caracteres = list(frequencia.keys())
 
+    # A chave é uma tupla: ordena pela frequência e, no empate, por -codigo
+    # (o sinal de menos inverte a ordem: maior código primeiro)
     caracteres.sort(
         key=lambda codigo: (frequencia[codigo], -codigo)
     )

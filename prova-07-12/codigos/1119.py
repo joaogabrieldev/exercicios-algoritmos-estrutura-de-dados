@@ -1,3 +1,8 @@
+# 1119 - The Dole Queue (fila circular)
+# Assunto: lista circular com um vetor de "ativos".
+# Um contador anda k pessoas no sentido horário e o outro anda m no
+# anti-horário, pulando quem já saiu. Cada rodada tira as pessoas
+# escolhidas; se os dois escolherem a mesma, ela sai sozinha.
 while True:
 
     n, k, m = map(int, input().split())
@@ -21,6 +26,8 @@ while True:
         # Contagem K no sentido horário
         contador = k
 
+        # Conta k pessoas ATIVAS a partir de pos_k (quem já saiu não conta).
+        # O % n faz a contagem dar a volta no círculo.
         while contador > 0:
 
             if ativas[pos_k]:
@@ -47,7 +54,7 @@ while True:
         # As duas contagens encontraram a mesma pessoa
         if pessoa_k == pessoa_m:
 
-            # CORRECAO: cada numero ocupa 3 posicoes ("%3d")
+            # CORREÇÃO: cada número ocupa 3 posições ("%3d")
             resultado.append(f"{pessoa_k:3d}")
 
             ativas[pos_k] = False
@@ -57,7 +64,7 @@ while True:
         # Encontraram pessoas diferentes
         else:
 
-            # CORRECAO: o par sai junto, sem virgula entre os dois ("  4  8")
+            # CORREÇÃO: o par sai junto, sem vírgula entre os dois ("  4  8")
             resultado.append(f"{pessoa_k:3d}{pessoa_m:3d}")
 
             ativas[pos_k] = False
@@ -70,4 +77,5 @@ while True:
         pos_k = (pos_k + 1) % n
         pos_m = (pos_m - 1) % n
 
+    # Os grupos são separados por vírgula: "  4  8,  9  5, ..."
     print(",".join(resultado))

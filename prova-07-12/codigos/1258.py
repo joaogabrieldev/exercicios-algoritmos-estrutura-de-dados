@@ -1,3 +1,6 @@
+# 1258 - Camisetas
+# Assunto: ordenação com vários critérios.
+# Ordena por cor, depois por tamanho (P, M, G) e depois por nome.
 caso = 0
 
 while True:
@@ -7,7 +10,7 @@ while True:
     if n == 0:
         break
 
-    # CORRECAO: linha em branco so ENTRE dois casos, nao depois do ultimo
+    # CORREÇÃO: linha em branco só ENTRE dois casos, não depois do último
     if caso > 0:
         print()
     caso += 1
@@ -21,6 +24,9 @@ while True:
 
         camisetas.append((cor, tamanho, nome))
 
+    # A chave é uma tupla (cor, tamanho, nome): compara a cor; no empate, o
+    # tamanho; no empate, o nome. O dict troca P, M, G por 0, 1, 2 para o
+    # tamanho sair nessa ordem.
     camisetas.sort(
         key=lambda x: (
             x[0],

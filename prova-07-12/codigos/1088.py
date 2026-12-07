@@ -1,10 +1,17 @@
+# 1088 - Bolhas e Baldes
+# Assunto: merge sort contando inversões.
+# Cada jogada desfaz exatamente uma inversão (par fora de ordem). Por isso,
+# quem ganha depende só da PARIDADE do total de inversões: par = Carlos,
+# ímpar = Marcelo. O merge sort conta as inversões em O(n log n).
 def merge_sort(vetor):
 
+    # Lista com 0 ou 1 elemento já está ordenada e não tem inversões
     if len(vetor) <= 1:
         return vetor, 0
 
     meio = len(vetor) // 2
 
+    # Divide ao meio, ordena cada metade e soma as inversões de dentro delas
     esquerda, inv_esquerda = merge_sort(vetor[:meio])
     direita, inv_direita = merge_sort(vetor[meio:])
 
@@ -15,6 +22,7 @@ def merge_sort(vetor):
 
     inversoes = inv_esquerda + inv_direita
 
+    # Intercala as duas metades ordenadas (o "merge")
     while i < len(esquerda) and j < len(direita):
 
         if esquerda[i] <= direita[j]:
@@ -40,7 +48,7 @@ def merge_sort(vetor):
 
 while True:
 
-    # CORRECAO: o N e a sequencia vem na MESMA linha ("5 1 5 3 4 2").
+    # CORREÇÃO: o N e a sequência vêm na MESMA linha ("5 1 5 3 4 2").
     # O original lia o N sozinho com int(input()) e quebrava.
     dados = list(map(int, input().split()))
 
@@ -51,6 +59,7 @@ while True:
 
     vetor = dados[1:]
 
+    # Só o número de inversões importa (a lista ordenada é ignorada com "_")
     _, inversoes = merge_sort(vetor)
 
     if inversoes % 2 == 0:
